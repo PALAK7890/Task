@@ -1,26 +1,95 @@
-# Equipment failure prediction
+# Task 3 · Equipment failure prediction
 
-Run `python -m task3.evaluate` from the root after setup. The first run downloads and verifies [AI4I 2020](https://doi.org/10.24432/C5HS5C) (S. Matzka, UCI, CC BY 4.0). Delete the cached CSV to repeat verification.
+**Can sensor readings distinguish a failed machine from a healthy one?** This project trains logistic regression and random forest on the same observations and compares the alerts each model would raise.
 
-The 10,000 synthetic observations contain 339 failures. The label describes failure at observation time. There is no forecast horizon. A seeded stratified 80/20 split preserves the rare class.
+The target is `Machine failure` at the time of measurement (`1` for failure, `0` for healthy). The dataset has no lead time, so the results measure detection at that moment. They cannot establish how far in advance a failure could be predicted.
 
-## Inputs
+## Run the comparison
 
-We discard UDI, product ID and all five failure flags. Those flags describe the outcome. Grade is one-hot encoded. Numeric inputs are standardized using training statistics. The temperature difference approximates thermal conditions. Torque times angular velocity gives watts. Squared kW lets regression capture a U-shaped risk curve. Wear times torque represents stress on a worn tool.
+Use the [Python 3.12 environment](../README.md#get-started) and run these commands from the repository root.
 
-For example, the first row has grade M, air 298.1 K, process 308.6 K, 1551 rpm, torque 42.8 Nm and zero wear. It yields 10.5 K difference, roughly 6952 W and zero wear-load.
+```bash
+python -m pip install -r task3/requirements.txt
+python -m task3.evaluate
+```
 
-## Held-out results
+On the first run, [data.py](data.py) downloads the [AI4I 2020 Predictive Maintenance Dataset](https://doi.org/10.24432/C5HS5C) by S. Matzka from UCI ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). It checks the archive's SHA-256 digest before extracting `task3/ai4i2020.csv`. Later runs reuse that file.
 
-[Full metrics](results.json) include confusion matrices ordered [[TN, FP], [FN, TP]]. Average precision (AP) has a random baseline near 0.034. Always predicting healthy already scores 96.6% accuracy.
+The command trains both models and prints JSON. To save a new run for comparison with the [recorded results](results.json), redirect the output to a separate file.
 
-| Model | AP | ROC AUC | Precision | Recall | F1 | False alarms | Missed |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Logistic | .472 | .944 | .186 | .882 | .307 | 263 | 8 |
-| Forest | .874 | .982 | .921 | .853 | .885 | 5 | 10 |
+```bash
+python -m task3.evaluate > my-results.json
+```
 
-At the fixed 0.5 cutoff I would pilot the forest. Logistic regression catches two more failures at the cost of 258 additional false alarms. Class balancing changes score calibration, so a 0.5 score should not be interpreted as a measured 50% risk.
+## Inputs and features
 
-## Overfitting
+The dataset contains 10,000 synthetic observations, including 339 failures. The first row supplies these six inputs.
 
-Forest AP falls from .996 to .874 and F1 from .968 to .885 despite a minimum of four samples per leaf. The gap suggests some overfitting. Logistic AP falls only from .490 to .472, but its lower AP suggests the linear boundary misses interactions. Just 68 test positives make recall noisy. Adjacent synthetic rows may share operating conditions. Validate across time and equipment before deployment.
+| Product grade | Air temperature | Process temperature | Rotational speed | Torque | Tool wear |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M | 298.1 K | 308.6 K | 1,551 rpm | 42.8 N·m | 0 min |
+
+The loader excludes row and product identifiers. It also excludes the five failure-mode flags because they reveal information about the outcome.
+
+[features.py](features.py) adds four columns to the original inputs.
+
+| Feature | Calculation | Reason |
+| --- | --- | --- |
+| `delta_k` | Process temperature − air temperature | Measures how far the process temperature rises above ambient. |
+| `watts` | Torque × rpm × 2π / 60 | Combines torque and speed into shaft power. |
+| `power_squared` | (Watts / 1,000)² | Lets logistic regression model higher risk at both low and high power. |
+| `wear_load` | Tool wear × torque | Captures the combination of a worn tool and high torque. |
+
+For the sample row, the temperature difference is 10.5 K and shaft power is about 6,952 W. Zero tool wear gives a `wear_load` of zero.
+
+## How the comparison works
+
+1. [evaluate.py](evaluate.py) splits the rows into 8,000 training and 2,000 test examples with seed 42. Stratification keeps the failure rate similar in both sets.
+2. Each [model pipeline](models.py) fits its grade encoder and numeric scaler on the training set. Both models use the same features and split.
+3. Logistic regression weights classes inversely to their frequency. The random forest uses 250 trees, rebalances class weights for each bootstrap sample and requires at least four observations per leaf.
+4. Both models flag a row when the failure score is at least 0.5. Class weighting affects calibration, so this cutoff does not imply a measured 50% chance of failure.
+
+## Results on the test set
+
+| Model | Accuracy | Precision | Recall | F1 | Average precision | ROC AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Logistic regression | 86.45% | 18.58% | 88.24% | 0.307 | 0.472 | 0.944 |
+| Random forest | 99.25% | 92.06% | 85.29% | 0.885 | 0.874 | 0.982 |
+
+Only 68 of the 2,000 test rows contain failures. A classifier that always predicts healthy would score **96.6% accuracy** while missing every failure. Precision is the share of alerts that were correct. Recall is the share of failures the model caught.
+
+| Model | Failures caught | Failures missed | False alarms | Healthy rows correctly cleared |
+| --- | ---: | ---: | ---: | ---: |
+| Logistic regression | 60 | 8 | 263 | 1,669 |
+| Random forest | 58 | 10 | 5 | 1,927 |
+
+**I would pilot the random forest if staff time for inspections is limited.** At this cutoff, logistic regression catches two additional failures but raises 258 extra false alarms. If missed failures carry a high cost, compare thresholds on a separate validation set before deciding.
+
+### Reading the JSON
+
+The top-level keys are `logistic` and `forest`. Each contains `train` and `test` metrics. For example, `forest.test.confusion` contains the following matrix.
+
+```json
+[[1927, 5], [10, 58]]
+```
+
+Rows represent actual status and columns represent predicted status, with healthy first in both. The top right value counts false alarms. The bottom left counts missed failures.
+
+## Overfitting and limitations
+
+Average precision (AP) summarizes how well the model ranks failures across score thresholds. The test set's failure rate of 0.034 gives a baseline for random ranking.
+
+| Model | Training AP | Test AP | Training F1 | Test F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Logistic regression | 0.490 | 0.472 | 0.283 | 0.307 |
+| Random forest | 0.996 | 0.874 | 0.968 | 0.885 |
+
+The forest's larger drop suggests some overfitting, though its test AP remains higher. Logistic regression has a smaller gap but may miss interactions between readings. With only 68 test failures, a few cases can change recall noticeably. A random split of synthetic observations also cannot establish performance on future dates or unseen machines. See the [production validation plan](../DESIGN.md#failure-detection).
+
+## Run the Task 3 tests
+
+```bash
+python -m unittest discover -s task3 -t . -v
+```
+
+These tests check input selection, missing readings and feature calculations without downloading the dataset.
