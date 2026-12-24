@@ -15,3 +15,7 @@ def pipeline(model):
     return make_pipeline(
         FunctionTransformer(engineer), FunctionTransformer(power_extremes), transform, model
     )
+
+
+def models():
+    yield "logistic", pipeline(LogisticRegression(class_weight="balanced", max_iter=2000))
