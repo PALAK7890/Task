@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.sqlite*
+*.gguf
+.env
+task3/ai4i2020.csv
