@@ -21,3 +21,16 @@ def embed(records):
         source.split("#", 1)[1] + " " + body for source, body in records
     )
     return encoder, vectors.toarray().astype("float32")
+
+
+def index(db, records):
+    encoder, vectors = embed(records)
+    db.enable_load_extension(True)
+    try:
+        sqlite_vec.load(db)
+    finally:
+        db.enable_load_extension(False)
+    db.execute(f"CREATE VIRTUAL TABLE passages USING vec0(v float[{vectors.shape[1]}] distance_metric=cosine)")
+    db.executemany("INSERT INTO passages(rowid, v) VALUES (?, ?)",
+                   [(i, v.tobytes()) for i, v in enumerate(vectors, 1)])
+    return encoder
