@@ -23,3 +23,7 @@ class RetrievalTests(unittest.TestCase):
         for question, title in cases.items():
             with self.subTest(question=question):
                 self.assertTrue(retrieve(question)[0]["source"].endswith("#" + title))
+
+    def test_no_match(self):
+        for question in ["", "the", "cafeteria menu"]:
+            self.assertEqual(retrieve(question), [])
