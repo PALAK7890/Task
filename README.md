@@ -18,3 +18,14 @@ python -m unittest discover -v
 ```
 
 The extra index supplies CPU wheels. If no wheel matches your platform, install CMake and a C++ compiler before building llama-cpp-python. Each task also works independently with its own requirements.
+
+## Review the submission
+
+```bash
+python -m task3.evaluate
+python -m task4.ask "pump vibration"
+# After downloading the weights as described in task4/README.md
+python -m task4.ask "What should I record for unusual pump vibration?" --model qwen.gguf
+```
+
+See [benchmark output](task3/results.json), [sample answer](task4/example.json) and [assumptions, trade-offs and production improvements](DESIGN.md).
