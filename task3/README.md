@@ -9,3 +9,14 @@ The 10,000 synthetic observations contain 339 failures. The label describes fail
 We discard UDI, product ID and all five failure flags. Those flags describe the outcome. Grade is one-hot encoded. Numeric inputs are standardized using training statistics. The temperature difference approximates thermal conditions. Torque times angular velocity gives watts. Squared kW lets regression capture a U-shaped risk curve. Wear times torque represents stress on a worn tool.
 
 For example, the first row has grade M, air 298.1 K, process 308.6 K, 1551 rpm, torque 42.8 Nm and zero wear. It yields 10.5 K difference, roughly 6952 W and zero wear-load.
+
+## Held-out results
+
+[Full metrics](results.json) include confusion matrices ordered [[TN, FP], [FN, TP]]. Average precision (AP) has a random baseline near 0.034. Always predicting healthy already scores 96.6% accuracy.
+
+| Model | AP | ROC AUC | Precision | Recall | F1 | False alarms | Missed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Logistic | .472 | .944 | .186 | .882 | .307 | 263 | 8 |
+| Forest | .874 | .982 | .921 | .853 | .885 | 5 | 10 |
+
+At the fixed 0.5 cutoff I would pilot the forest. Logistic regression catches two more failures at the cost of 258 additional false alarms. Class balancing changes score calibration, so a 0.5 score should not be interpreted as a measured 50% risk.
