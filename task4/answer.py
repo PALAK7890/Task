@@ -14,3 +14,17 @@ def prompt(question, hits):
             "question": question, "passages": [hit["text"] for hit in hits]
         })},
     ]
+
+
+def generate(question, hits, model_path):
+    from llama_cpp import Llama, LlamaGrammar
+
+    choices = [hit["text"] for hit in hits] + ["UNKNOWN"]
+    rule = "root ::= " + " | ".join(json.dumps(s, ensure_ascii=False) for s in choices)
+    model = Llama(model_path=str(model_path), n_ctx=2048, n_threads=2, verbose=False)
+    response = model.create_chat_completion(
+        messages=prompt(question, hits),
+        grammar=LlamaGrammar.from_string(rule, verbose=False),
+        temperature=0, max_tokens=128,
+    )
+    return response["choices"][0]["message"]["content"]
