@@ -1,31 +1,57 @@
-# Industrial maintenance assessment
+# Industrial maintenance · AI developer assessment
 
-* [Task 3](task3) compares failure classifiers on UCI AI4I.
-* [Task 4](task4) answers maintenance questions with cited handbook excerpts.
+Two independent Python projects explore how to detect equipment failures and answer questions about maintenance procedures.
 
-Run commands from the repository root using Python 3.12.
+| Project | What it does | Sample output |
+| --- | --- | --- |
+| [Task 3 · Equipment failure prediction](task3/README.md) | Compares logistic regression and random forest on 10,000 synthetic machine observations from UCI. | [Training and test metrics](task3/results.json) |
+| [Task 4 · Maintenance handbook assistant](task4/README.md) | Searches six handbook sections and uses a local language model to quote a relevant procedure with its source. | [Question, retrieved text and answer](task4/example.json) |
 
-## Setup
+## Get started
 
-Tested on Linux x86-64 with Python 3.12 and SQLite extension loading enabled. Allow about 1 GB free for model weights and dependencies, plus memory for inference.
+These commands use **Python 3.12** and Bash on Linux x86-64. Run all commands from the repository root, the directory containing `task3/` and `task4/`.
 
 ```bash
+git clone https://github.com/PALAK7890/Task.git
+cd Task
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r task3/requirements.txt
-python -m pip install --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r task4/requirements.txt
-python -m unittest discover -v
 ```
 
-The extra index supplies CPU wheels. If no wheel matches your platform, install CMake and a C++ compiler before building llama-cpp-python. Each task also works independently with its own requirements.
+Choose either project or run both in the same environment. Neither requires an API key.
 
-## Review the submission
+### Task 3 · Train and compare the models
 
 ```bash
+python -m pip install -r task3/requirements.txt
 python -m task3.evaluate
-python -m task4.ask "pump vibration"
-# After downloading the weights as described in task4/README.md
+```
+
+The first run downloads the dataset from UCI. The command prints JSON metrics for both models. On the 2,000 test rows, the random forest caught **58 of 68 failures with 5 false alarms**. Logistic regression caught **60 with 263 false alarms**.
+
+[See the input features, evaluation method and overfitting analysis](task3/README.md).
+
+### Task 4 · Search the handbook and generate an answer
+
+```bash
+python -m pip install --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r task4/requirements.txt
+python -m task4.ask "sensor drift"
+```
+
+This first query prints the matching passages and their scores. For the full retrieval-augmented generation (RAG) demo, [download and verify the Qwen model](task4/README.md#download-the-model), then run the following command.
+
+```bash
 python -m task4.ask "What should I record for unusual pump vibration?" --model qwen.gguf
 ```
 
-See [benchmark output](task3/results.json), [sample answer](task4/example.json) and [assumptions, trade-offs and production improvements](DESIGN.md).
+The response includes the retrieved text, an answer and a citation. The handbook contains fictional examples for the assessment.
+
+## Run the tests
+
+With both sets of dependencies installed, run the full suite. The tests use small fixtures and mock model generation, so they require neither the UCI download nor the Qwen weights.
+
+```bash
+python -m unittest discover -v
+```
+
+Each task's README also includes a command for running its tests separately. See [design notes](DESIGN.md) for assumptions, trade-offs and production improvements.
