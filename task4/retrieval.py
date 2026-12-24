@@ -48,3 +48,12 @@ def search(db, encoder, records, question, k=3):
         dict(source=records[i-1][0], text=records[i-1][1], score=round(1-distance, 4))
         for i, distance in rows if 1-distance >= 0.15
     ]
+
+
+def retrieve(question):
+    records = list(chunks())
+    db = sqlite3.connect(":memory:")
+    try:
+        return search(db, index(db, records), records, question)
+    finally:
+        db.close()
