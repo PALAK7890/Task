@@ -17,3 +17,12 @@ class DataTests(TestCase):
         features, labels = load()
         self.assertEqual(list(features), ["grade", "air", "process", "rpm", "torque", "wear"])
         self.assertEqual(labels.tolist(), [1, 0])
+
+    @patch("task3.data.CSV")
+    @patch("task3.data.pd.read_csv")
+    def test_missing(self, read, cache):
+        frame = pd.DataFrame({key: [None, 2] for key in COLUMNS})
+        frame["Machine failure"] = [1, 0]
+        read.return_value = frame
+        with self.assertRaises(ValueError):
+            load()
