@@ -26,3 +26,16 @@ def evaluate(model, x, y):
         "f1": metrics.f1_score(y, alerts),
         "confusion": metrics.confusion_matrix(y, alerts, labels=[0, 1]).tolist(),
     }
+
+
+def compare():
+    x, y = load()
+    train, test, y_train, y_test = train_test_split(
+        x, y, test_size=0.2, random_state=42, stratify=y
+    )
+    for name, model in models():
+        model.fit(train, y_train)
+        yield name, {
+            "train": evaluate(model, train, y_train),
+            "test": evaluate(model, test, y_test),
+        }
