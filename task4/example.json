@@ -1,0 +1,12 @@
+{
+  "question": "What should I record for unusual pump vibration?",
+  "retrieved": [
+    {
+      "source": "pump.md#Pump vibration",
+      "text": "For unusual pump vibration, record the asset tag and vibration reading, then notify the shift supervisor.",
+      "score": 0.6753
+    }
+  ],
+  "answer": "For unusual pump vibration, record the asset tag and vibration reading, then notify the shift supervisor.",
+  "citation": "pump.md#Pump vibration"
+}
