@@ -20,3 +20,7 @@ For example, the first row has grade M, air 298.1 K, process 308.6 K, 1551 rpm, 
 | Forest | .874 | .982 | .921 | .853 | .885 | 5 | 10 |
 
 At the fixed 0.5 cutoff I would pilot the forest. Logistic regression catches two more failures at the cost of 258 additional false alarms. Class balancing changes score calibration, so a 0.5 score should not be interpreted as a measured 50% risk.
+
+## Overfitting
+
+Forest AP falls from .996 to .874 and F1 from .968 to .885 despite a minimum of four samples per leaf. The gap suggests some overfitting. Logistic AP falls only from .490 to .472, but its lower AP suggests the linear boundary misses interactions. Just 68 test positives make recall noisy. Adjacent synthetic rows may share operating conditions. Validate across time and equipment before deployment.
