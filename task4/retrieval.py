@@ -13,3 +13,11 @@ def chunks(folder=DOCS):
             if section.strip():
                 title, body = section.strip().split("\n", 1)
                 yield f"{path.name}#{title}", body.strip()
+
+
+def embed(records):
+    encoder = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
+    vectors = encoder.fit_transform(
+        source.split("#", 1)[1] + " " + body for source, body in records
+    )
+    return encoder, vectors.toarray().astype("float32")
