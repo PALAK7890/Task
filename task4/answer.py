@@ -28,3 +28,12 @@ def generate(question, hits, model_path):
         temperature=0, max_tokens=128,
     )
     return response["choices"][0]["message"]["content"]
+
+
+def answer(question, hits, model_path):
+    if hits:
+        output = generate(question, hits, model_path)
+        for hit in hits:
+            if output == hit["text"]:
+                return {"answer": output, "citation": hit["source"]}
+    return {"answer": UNKNOWN, "citation": None}
