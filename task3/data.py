@@ -18,3 +18,24 @@ def download():
         raise ValueError("Unexpected UCI archive checksum")
     with ZipFile(BytesIO(archive)) as bundle:
         CSV.write_bytes(bundle.read(CSV.name))
+
+
+COLUMNS = {
+    "Type": "grade",
+    "Air temperature [K]": "air",
+    "Process temperature [K]": "process",
+    "Rotational speed [rpm]": "rpm",
+    "Torque [Nm]": "torque",
+    "Tool wear [min]": "wear",
+}
+
+
+def load():
+    if not CSV.exists():
+        download()
+    data = pd.read_csv(CSV)
+    target = data["Machine failure"]
+    sensors = data[list(COLUMNS)].rename(columns=COLUMNS)
+    if sensors.isna().any().any() or set(target) != {0, 1}:
+        raise ValueError("Expected complete measurements and binary failure labels")
+    return sensors, target
