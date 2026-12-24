@@ -18,3 +18,8 @@ class AnswerTests(TestCase):
             generate.return_value = value
             self.assertEqual(answer("what?", self.hits, None),
                              {"answer": UNKNOWN, "citation": None})
+
+    @patch("task4.answer.generate", return_value="Second.")
+    def test_citation(self, generate):
+        hits = self.hits + [{"text": "Second.", "source": "second.md#Two"}]
+        self.assertEqual(answer("what?", hits, None)["citation"], "second.md#Two")
