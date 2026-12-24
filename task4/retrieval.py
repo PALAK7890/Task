@@ -34,3 +34,17 @@ def index(db, records):
     db.executemany("INSERT INTO passages(rowid, v) VALUES (?, ?)",
                    [(i, v.tobytes()) for i, v in enumerate(vectors, 1)])
     return encoder
+
+
+def search(db, encoder, records, question, k=3):
+    query = encoder.transform([question])
+    if not query.nnz:
+        return []
+    rows = db.execute(
+        "SELECT rowid, distance FROM passages WHERE v MATCH ? AND k = ? ORDER BY distance",
+        (query.toarray().astype("float32").tobytes(), k),
+    )
+    return [
+        dict(source=records[i-1][0], text=records[i-1][1], score=round(1-distance, 4))
+        for i, distance in rows if 1-distance >= 0.15
+    ]
