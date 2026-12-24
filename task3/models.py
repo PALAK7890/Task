@@ -1,0 +1,17 @@
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+from .features import engineer, power_extremes
+
+
+def pipeline(model):
+    transform = ColumnTransformer(
+        [("grade", OneHotEncoder(handle_unknown="ignore"), ["grade"])],
+        remainder=StandardScaler(),
+    )
+    return make_pipeline(
+        FunctionTransformer(engineer), FunctionTransformer(power_extremes), transform, model
+    )
