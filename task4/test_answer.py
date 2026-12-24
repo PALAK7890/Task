@@ -11,3 +11,10 @@ class AnswerTests(TestCase):
     def test_no_context(self, generate):
         self.assertEqual(answer("why?", [], None)["answer"], UNKNOWN)
         generate.assert_not_called()
+
+    @patch("task4.answer.generate")
+    def test_reject(self, generate):
+        for value in ["UNKNOWN", "Record", "Record the reading. Restart."]:
+            generate.return_value = value
+            self.assertEqual(answer("what?", self.hits, None),
+                             {"answer": UNKNOWN, "citation": None})
