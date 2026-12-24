@@ -39,3 +39,7 @@ def compare():
             "train": evaluate(model, train, y_train),
             "test": evaluate(model, test, y_test),
         }
+
+
+if __name__ == "__main__":
+    print(json.dumps(dict(compare()), indent=2))
