@@ -19,3 +19,7 @@ def pipeline(model):
 
 def models():
     yield "logistic", pipeline(LogisticRegression(class_weight="balanced", max_iter=2000))
+    yield "forest", pipeline(RandomForestClassifier(
+        n_estimators=250, min_samples_leaf=4, class_weight="balanced_subsample",
+        random_state=42, n_jobs=2,
+    ))
