@@ -57,7 +57,7 @@ The citation identifies the [original section](docs/pump.md#pump-vibration). The
 python -m task4.ask "What is the motor speed limit?" --model qwen.gguf
 ```
 
-The search finds two motor sections, but neither gives a speed limit. In the sample run, the model declined to supply a number. The JSON still showed both retrieved passages and ended with these fields.
+The search finds two motor sections, but neither gives a speed limit. The [complete response](unsupported.json) shows both retrieved passages and ends with these fields.
 
 ```json
 {

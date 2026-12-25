@@ -1,0 +1,17 @@
+{
+  "question": "What is the motor speed limit?",
+  "retrieved": [
+    {
+      "source": "motor.md#Motor overheating",
+      "text": "For motor overheating, report the temperature alarm and motor ID to the electrical team.",
+      "score": 0.2998
+    },
+    {
+      "source": "motor.md#Motor bearing noise",
+      "text": "For grinding motor bearing noise, log the time and operating speed and request a bearing inspection.",
+      "score": 0.289
+    }
+  ],
+  "answer": "The handbook does not answer this question.",
+  "citation": null
+}
