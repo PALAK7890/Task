@@ -7,7 +7,20 @@ from .data import load
 from .models import models
 
 
+def split_data():
+    """Keep the same held-out rows for the benchmark and the worked examples."""
+    x, y = load()
+    return train_test_split(x, y, test_size=0.2, random_state=42, stratify=y)
+
+
+def predict(model, x):
+    """Return the failure-class scores and the alerts at the fixed cutoff."""
+    scores = model.predict_proba(x)[:, 1]
+    return scores, scores >= 0.5
+
+
 def ranking(y, scores):
+    """Use continuous scores so ranking metrics are independent of the alert cutoff."""
     return {
         "prevalence": y.mean(),
         "average_precision": metrics.average_precision_score(y, scores),
@@ -16,8 +29,7 @@ def ranking(y, scores):
 
 
 def evaluate(model, x, y):
-    scores = model.predict_proba(x)[:, 1]
-    alerts = scores >= 0.5
+    scores, alerts = predict(model, x)
     return {
         **ranking(y, scores),
         "accuracy": metrics.accuracy_score(y, alerts),
@@ -29,10 +41,7 @@ def evaluate(model, x, y):
 
 
 def compare():
-    x, y = load()
-    train, test, y_train, y_test = train_test_split(
-        x, y, test_size=0.2, random_state=42, stratify=y
-    )
+    train, test, y_train, y_test = split_data()
     for name, model in models():
         model.fit(train, y_train)
         yield name, {

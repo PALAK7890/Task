@@ -21,15 +21,24 @@ The command trains both models and prints JSON. To save a new run for comparison
 python -m task3.evaluate > my-results.json
 ```
 
-## Inputs and features
+## Sample inputs and outputs
 
-The dataset contains 10,000 synthetic observations, including 339 failures. The first row supplies these six inputs.
+Run [examples.py](examples.py) to reproduce the [two predictions per model](example.json). It uses the benchmark split and takes the first healthy and first failed test rows before looking at model scores.
 
-| Product grade | Air temperature | Process temperature | Rotational speed | Torque | Tool wear |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| M | 298.1 K | 308.6 K | 1,551 rpm | 42.8 N·m | 0 min |
+```bash
+python -m task3.examples
+```
 
-The loader excludes row and product identifiers. It also excludes the five failure-mode flags because they reveal information about the outcome.
+| Actual status | Grade | Air (K) | Process (K) | Speed (rpm) | Torque (N·m) | Wear (min) | Logistic score | Forest score |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Healthy | L | 300.5 | 309.8 | 1,345 | 62.7 | 153 | 0.9767 | 0.1378 |
+| Failed | L | 303.7 | 312.1 | 1,363 | 51.8 | 90 | 0.7751 | 0.7518 |
+
+At the 0.5 cutoff, logistic regression raises a false alarm on the healthy reading. Both models detect the failure in the second reading. The JSON separates the six inputs from the actual label and each model's score and alert.
+
+## Feature engineering
+
+The dataset contains 10,000 synthetic observations, including 339 failures. The loader excludes row and product identifiers. It also excludes the five failure-mode flags because they reveal information about the outcome.
 
 [features.py](features.py) adds four columns to the original inputs.
 
@@ -40,7 +49,7 @@ The loader excludes row and product identifiers. It also excludes the five failu
 | `power_squared` | (Watts / 1,000)² | Lets logistic regression model higher risk at both low and high power. |
 | `wear_load` | Tool wear × torque | Captures the combination of a worn tool and high torque. |
 
-For the sample row, the temperature difference is 10.5 K and shaft power is about 6,952 W. Zero tool wear gives a `wear_load` of zero.
+For the healthy example above, the temperature difference is 9.3 K, shaft power is about 8,831 W and `wear_load` is 9,593.1 N·m·min.
 
 ## How the comparison works
 
@@ -92,4 +101,4 @@ The forest's larger drop suggests some overfitting, though its test AP remains h
 python -m unittest discover -s task3 -t . -v
 ```
 
-These tests check input selection, missing readings and feature calculations without downloading the dataset.
+These tests check input selection, missing readings, feature calculations, sample selection and the alert cutoff without downloading the dataset.

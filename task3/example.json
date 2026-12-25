@@ -1,0 +1,44 @@
+[
+  {
+    "input": {
+      "grade": "L",
+      "air": 300.5,
+      "process": 309.8,
+      "rpm": 1345,
+      "torque": 62.7,
+      "wear": 153
+    },
+    "actual_failure": 0,
+    "predictions": {
+      "logistic": {
+        "score": 0.9767,
+        "alert": true
+      },
+      "forest": {
+        "score": 0.1378,
+        "alert": false
+      }
+    }
+  },
+  {
+    "input": {
+      "grade": "L",
+      "air": 303.7,
+      "process": 312.1,
+      "rpm": 1363,
+      "torque": 51.8,
+      "wear": 90
+    },
+    "actual_failure": 1,
+    "predictions": {
+      "logistic": {
+        "score": 0.7751,
+        "alert": true
+      },
+      "forest": {
+        "score": 0.7518,
+        "alert": true
+      }
+    }
+  }
+]
