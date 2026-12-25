@@ -4,25 +4,18 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
-from .features import engineer, power_extremes
+from .features import engineer
 
 
-def pipeline(model):
-    """Fit grade encoding and numeric scaling on the same training rows as the model."""
-    transform = ColumnTransformer(
+def pipeline(classifier):
+    preprocess = ColumnTransformer(
         [("grade", OneHotEncoder(handle_unknown="ignore"), ["grade"])],
         remainder=StandardScaler(),
     )
-    return make_pipeline(
-        FunctionTransformer(engineer),
-        FunctionTransformer(power_extremes),
-        transform,
-        model,
-    )
+    return make_pipeline(FunctionTransformer(engineer), preprocess, classifier)
 
 
 def models():
-    # Recompute the forest's class weights for each tree's bootstrap sample.
     logistic = LogisticRegression(class_weight="balanced", max_iter=2000)
     forest = RandomForestClassifier(
         n_estimators=250,

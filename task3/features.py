@@ -1,15 +1,12 @@
 from math import pi
 
 
-def engineer(frame):
-    """Convert rpm to radians per second for shaft power and keep the raw readings."""
-    return frame.assign(
-        delta_k=frame.process - frame.air,
-        watts=frame.torque * frame.rpm * (2 * pi / 60),
-        wear_load=frame.wear * frame.torque,
+def engineer(readings):
+    watts = readings.torque * readings.rpm * (2 * pi / 60)
+    return readings.assign(
+        delta_k=readings.process - readings.air,
+        watts=watts,
+        wear_load=readings.wear * readings.torque,
+        # The squared term lets logistic regression flag both power extremes.
+        power_squared=(watts / 1000) ** 2,
     )
-
-
-def power_extremes(frame):
-    # A linear score needs curvature to flag both low and high power.
-    return frame.assign(power_squared=(frame.watts / 1000) ** 2)
