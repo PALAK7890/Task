@@ -1,5 +1,3 @@
-"""Show how both classifiers handle the same two held-out readings."""
-
 import json
 
 from .evaluate import predict, split_data
@@ -7,16 +5,22 @@ from .models import models
 
 
 def examples():
-    train, test, y_train, y_test = split_data()
-    # Choose one row per class before inspecting either model's predictions.
-    indices = [y_test[y_test == label].index[0] for label in (0, 1)]
-    readings = test.loc[indices]
+    x_train, x_test, y_train, y_test = split_data()
+
+    # Keep the first test reading for each class, healthy first.
+    labels = y_test.drop_duplicates().sort_values()
+    readings = x_test.loc[labels.index]
     cases = [
-        {"input": row, "actual_failure": int(y_test.loc[index]), "predictions": {}}
-        for index, row in zip(indices, readings.to_dict("records"), strict=True)
+        {
+            "input": readings.loc[index].to_dict(),
+            "actual_failure": label,
+            "predictions": {},
+        }
+        for index, label in labels.items()
     ]
+
     for name, model in models():
-        model.fit(train, y_train)
+        model.fit(x_train, y_train)
         scores, alerts = predict(model, readings)
         for case, score, alert in zip(cases, scores, alerts, strict=True):
             case["predictions"][name] = {
