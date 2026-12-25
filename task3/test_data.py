@@ -15,7 +15,9 @@ class DataTests(TestCase):
         frame["TWF"] = frame["UDI"] = [1, 0]
         read.return_value = frame
         features, labels = load()
-        self.assertEqual(list(features), ["grade", "air", "process", "rpm", "torque", "wear"])
+        self.assertEqual(
+            list(features), ["grade", "air", "process", "rpm", "torque", "wear"]
+        )
         self.assertEqual(labels.tolist(), [1, 0])
 
     @patch("task3.data.CSV")

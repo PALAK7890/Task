@@ -20,6 +20,7 @@ def download():
         CSV.write_bytes(bundle.read(CSV.name))
 
 
+# Only these readings are available at prediction time. Failure flags leak the label.
 COLUMNS = {
     "Type": "grade",
     "Air temperature [K]": "air",

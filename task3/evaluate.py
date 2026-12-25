@@ -44,10 +44,13 @@ def compare():
     train, test, y_train, y_test = split_data()
     for name, model in models():
         model.fit(train, y_train)
-        yield name, {
-            "train": evaluate(model, train, y_train),
-            "test": evaluate(model, test, y_test),
-        }
+        yield (
+            name,
+            {
+                "train": evaluate(model, train, y_train),
+                "test": evaluate(model, test, y_test),
+            },
+        )
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@ from math import pi
 
 
 def engineer(frame):
+    """Convert rpm to radians per second for shaft power and keep the raw readings."""
     return frame.assign(
         delta_k=frame.process - frame.air,
         watts=frame.torque * frame.rpm * (2 * pi / 60),
