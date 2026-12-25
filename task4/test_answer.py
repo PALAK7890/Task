@@ -1,11 +1,12 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from .answer import answer, UNKNOWN
+from .answer import UNKNOWN, answer
 
 
 class AnswerTests(TestCase):
-    hits = [{"text": "Record the reading.", "source": "test.md#Reading"}]
+    def setUp(self):
+        self.hits = [{"text": "Record the reading.", "source": "test.md#Reading"}]
 
     @patch("task4.answer.generate")
     def test_no_context(self, generate):
@@ -16,8 +17,9 @@ class AnswerTests(TestCase):
     def test_reject(self, generate):
         for value in ["UNKNOWN", "Record", "Record the reading. Restart."]:
             generate.return_value = value
-            self.assertEqual(answer("what?", self.hits, None),
-                             {"answer": UNKNOWN, "citation": None})
+            self.assertEqual(
+                answer("what?", self.hits, None), {"answer": UNKNOWN, "citation": None}
+            )
 
     @patch("task4.answer.generate", return_value="Second.")
     def test_citation(self, generate):
