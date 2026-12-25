@@ -2,10 +2,12 @@
 
 Two independent Python projects explore how to detect equipment failures and answer questions about maintenance procedures.
 
-| Project | What it does | Sample output |
+| Project | What it does | Sample inputs and outputs |
 | --- | --- | --- |
-| [Task 3 · Equipment failure prediction](task3/README.md) | Compares logistic regression and random forest on 10,000 synthetic machine observations from UCI. | [Training and test metrics](task3/results.json) |
-| [Task 4 · Maintenance handbook assistant](task4/README.md) | Searches six handbook sections and uses a local language model to quote a relevant procedure with its source. | [Question, retrieved text and answer](task4/example.json) |
+| [Task 3 · Equipment failure prediction](task3/README.md) | Compares logistic regression and random forest on 10,000 synthetic machine observations from UCI. | [Sensor readings and predictions](task3/example.json) · [Training and test metrics](task3/results.json) |
+| [Task 4 · Maintenance handbook assistant](task4/README.md) | Searches six handbook sections and uses a local language model to quote a relevant procedure with its source. | [Cited answer](task4/example.json) · [Question outside the handbook](task4/unsupported.json) |
+
+The [design notes](DESIGN.md) cover assumptions, trade-offs and production improvements for both tasks.
 
 ## Get started
 
@@ -29,7 +31,7 @@ python -m task3.evaluate
 
 The first run downloads the dataset from UCI. The command prints JSON metrics for both models. On the 2,000 test rows, the random forest caught **58 of 68 failures with 5 false alarms**. Logistic regression caught **60 with 263 false alarms**.
 
-[See the input features, evaluation method and overfitting analysis](task3/README.md).
+Run `python -m task3.examples` to see both classifiers score the same two test readings. The [Task 3 guide](task3/README.md) explains the features, evaluation method and overfitting analysis.
 
 ### Task 4 · Search the handbook and generate an answer
 
@@ -54,4 +56,4 @@ With both sets of dependencies installed, run the full suite. The tests use smal
 python -m unittest discover -v
 ```
 
-Each task's README also includes a command for running its tests separately. See [design notes](DESIGN.md) for assumptions, trade-offs and production improvements.
+To test just one project, follow the [Task 3 test instructions](task3/README.md#run-the-task-3-tests) or the [Task 4 test instructions](task4/README.md#run-the-task-4-tests).
